@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Actualizar Estado del Envío</title>
+</head>
+<body>
+  <h1>Actualizar Estado del Envío</h1>
+  <form id="formularioActualizacion" action="" method="post">
+    <input type="hidden" id="codigoEnvio" name="codigo" value="">
+
+    <label for="estadoEnvio">Estado:</label>
+    <select id="estadoEnvio" name="estado">
+      <option value="En transito">En tránsito</option>
+      <option value="En destino">En destino</option>
+      <option value="Entregado">Entregado</option>
+    </select><br><br>
+
+    <label for="ubicacionEnvio">Ubicación:</label>
+    <input type="text" id="ubicacionEnvio" name="ubicacion"><br><br>
+
+    <button type="submit">Actualizar</button>
+  </form>
+
+  <div id="mensaje"></div>
+
+  <script>
+    // Función para obtener el valor de un parámetro de la URL
+    function obtenerParametroDeURL(nombre) {
+      nombre = nombre.replace(/[\[]/, '\\[').replace(/[\]]/, '\\\\]');
+      var regex = new RegExp('[\\?&]' + nombre + '=([^&#]*)');
+      var results = regex.exec(location.search);
+      return results === null ? '' : decodeURIComponent(results[1].replace(/\+/g, ' '));
+    };
+
+    // Obtener el código del envío de la URL
+    var codigo = obtenerParametroDeURL('codigo');
+
+    // Colocar el código en el campo oculto
+    document.getElementById('codigoEnvio').value = codigo;
+
+    // Enviar el formulario usando JavaScript
+    document.getElementById('formularioActualizacion').addEventListener('submit', function(event) {
+      event.preventDefault(); // Evitar el envío tradicional del formulario
+
+      var codigo = document.getElementById('codigoEnvio').value;
+      var estado = document.getElementById('estadoEnvio').value;
+      var ubicacion = document.getElementById('ubicacionEnvio').value;
+
+      // Construir la URL de la API
+      var urlApi = "https://script.google.com/macros/s/AKfycbwlzp-MYuj49_bqWxvpJC5VZKZ_ivjMbWYfEKkcE9cp8HDKMrHV0vR4-PawwpVZc72VHQ/exec"; // Reemplazar con tu URL
+      var params = "codigo=" + encodeURIComponent(codigo) + "&estado=" + encodeURIComponent(estado) + "&ubicacion=" + encodeURIComponent(ubicacion);
+      var urlCompleta = urlApi + "?" + params;
+
+      // Hacer la petición a la API
+      fetch(urlCompleta, {
+        method: 'POST', // Usar POST
+        mode: 'no-cors' // Para evitar problemas de CORS en algunos navegadores
+      })
+      .then(response => {
+        document.getElementById('mensaje').textContent = "Estado actualizado correctamente.";
+      })
+      .catch(error => {
+        document.getElementById('mensaje').textContent = "Error al actualizar el estado: " + error;
+      });
+    });
+  </script>
+</body>
+</html>
